@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Power of Compounding Calculator</title>
+    <style>
+        :root {
+            --navy-dark: #1F4E79;
+            --navy-light: #2F5597;
+            --accent-blue: #4472C4;
+            --soft-blue: #DDEBF7;
+            --border-color: #D9D9D9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: #f9fbfd;
+            color: #333;
+        }
+
+        /* Header Style */
+        .header-banner {
+            background-color: var(--navy-dark);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 4px;
+            margin-bottom: 25px;
+        }
+
+        .header-banner h1 {
+            margin: 0;
+            font-size: 24pt;
+            letter-spacing: 1px;
+        }
+
+        .header-banner p {
+            margin: 5px 0 0 0;
+            font-style: italic;
+            font-size: 11pt;
+            opacity: 0.9;
+        }
+
+        /* Layout Grid */
+        .workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Card Panels */
+        .panel {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            padding: 20px;
+        }
+
+        /* Input Form Table */
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--soft-blue);
+            padding: 10px 15px;
+            border-radius: 4px;
+            border: 1px solid #BDD7EE;
+        }
+
+        .input-field label {
+            font-size: 9pt;
+            font-weight: bold;
+            color: var(--navy-dark);
+            margin-bottom: 5px;
+        }
+
+        .input-field input {
+            border: 1px solid #A6C8E0;
+            background: white;
+            padding: 6px;
+            font-size: 11pt;
+            border-radius: 4px;
+            text-align: right;
+            font-weight: 500;
+        }
+
+        /* Engine Main Data Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10.5pt;
+        }
+
+        th {
+            color: white;
+            font-weight: bold;
+            padding: 10px;
+            border: 1px solid #A6A6A6;
+            text-align: right;
+        }
+
+        th:first-child {
+            text-align: center;
+        }
+
+        .main-header-row th {
+            background-color: var(--navy-light);
+            text-align: center;
+            font-size: 12pt;
+        }
+
+        .sub-header-row th {
+            background-color: var(--accent-blue);
+        }
+
+        td {
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            text-align: right;
+        }
+
+        td:first-child {
+            text-align: center;
+            font-weight: bold;
+            background-color: #f2f2f2;
+        }
+
+        tr:nth-child(even) {
+            background-color: #fcfdfe;
+        }
+
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-banner">
+        <h1>THE POWER OF COMPOUNDING</h1>
+        <p>The impact of consistent investing and compound returns over a lifetime</p>
+    </div>
+
+    <div class="workspace">
+        <div class="panel">
+            <div class="input-group">
+                <div class="input-field">
+                    <label>Starting Age</label>
+                    <input type="number" id="startingAge" value="21" min="1" max="100">
+                </div>
+                <div class="input-field">
+                    <label>Starting Annual Income ($)</label>
+                    <input type="number" id="startingIncome" value="42000" step="1000">
+                </div>
+                <div class="input-field">
+                    <label>Annual Income Increase (%)</label>
+                    <input type="number" id="incomeIncrease" value="5" step="0.1">
+                </div>
+                <div class="input-field">
+                    <label>Percentage Invested End of Year (%)</label>
+                    <input type="number" id="investPercent" value="20" step="0.5">
+                </div>
+                <div class="input-field">
+                    <label>Lump Sum on Starting Year ($)</label>
+                    <input type="number" id="lumpSum" value="10000" step="500">
+                </div>
+            </div>
+        </div>
+
+        <div class="panel table-container">
+            <table>
+                <thead>
+                    <tr class="main-header-row">
+                        <th colspan="2"></th>
+                        <th colspan="6">Compounded Annual Growth Rate of Investments</th>
+                    </tr>
+                    <tr class="sub-header-row">
+                        <th style="width: 8%;">Age</th>
+                        <th style="width: 16%;">Annual Investment</th>
+                        <th style="width: 12%;">0%</th>
+                        <th style="width: 12%;">2%</th>
+                        <th style="width: 12%;">4%</th>
+                        <th style="width: 12%;">10%</th>
+                        <th style="width: 12%;">15%</th>
+                        <th style="width: 12%;">20%</th>
+                    </tr>
+                </thead>
+                <tbody id="calculatorBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const inputs = ['startingAge', 'startingIncome', 'incomeIncrease', 'investPercent', 'lumpSum'];
+        inputs.forEach(id => document.getElementById(id).addEventListener('input', calculateMatrix));
+
+        // Format Helper
+        function formatCurrency(amount) {
+            return '$' + Math.round(amount).toLocaleString();
+        }
+
+        // Processing Engine Matrix
+        function calculateMatrix() {
+            const startAge = parseInt(document.getElementById('startingAge').value) || 21;
+            const startIncome = parseFloat(document.getElementById('startingIncome').value) || 0;
+            const incomeGrowth = (parseFloat(document.getElementById('incomeIncrease').value) || 0) / 100;
+            const investRate = (parseFloat(document.getElementById('investPercent').value) || 0) / 100;
+            const initialLump = parseFloat(document.getElementById('lumpSum').value) || 0;
+
+            const tableBody = document.getElementById('calculatorBody');
+            tableBody.innerHTML = ''; // Clear prior matrix rows
+
+            const targetYears = 45; // Projecting out 45 years ahead
+            const growthTiers = [0.0, 0.02, 0.04, 0.10, 0.15, 0.20];
+            
+            // Rolling balances array initialization
+            let balances = new Array(growthTiers.length).fill(0);
+
+            for (let i = 0; i < targetYears; i++) {
+                const currentAge = startAge + i;
+                let annualInvestment = 0;
+
+                if (i === 0) {
+                    // Match visual screenshot context layout: Initial investment combined with upfront structural lump sum
+                    annualInvestment = (startIncome * investRate) + initialLump;
+                } else {
+                    // Standard compounding adjustment for structural wage trajectory shifts
+                    const currentIncome = startIncome * Math.pow(1 + incomeGrowth, i);
+                    annualInvestment = currentIncome * investRate;
+                }
+
+                const row = document.createElement('tr');
+                
+                // Set Age Cell
+                const ageCell = document.createElement('td');
+                ageCell.textContent = currentAge;
+                row.appendChild(ageCell);
+
+                // Set Investment Target Volume
+                const invCell = document.createElement('td');
+                invCell.textContent = formatCurrency(annualInvestment);
+                row.appendChild(invCell);
+
+                // Process every single compound column rate horizontally
+                growthTiers.forEach((rate, idx) => {
+                    if (i === 0) {
+                        balances[idx] = annualInvestment;
+                    } else {
+                        balances[idx] = (balances[idx] * (1 + rate)) + annualInvestment;
+                    }
+
+                    const balanceCell = document.createElement('td');
+                    balanceCell.textContent = formatCurrency(balances[idx]);
+                    row.appendChild(balanceCell);
+                });
+
+                tableBody.appendChild(row);
+            }
+        }
+
+        // Initialize table mapping immediately on framework mount
+        calculateMatrix();
+    </script>
+</body>
+</html>
